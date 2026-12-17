@@ -8,3 +8,4 @@ safetensors
 huggingface_hub
 jinja2
 pydantic
+streamlit
