@@ -1,0 +1,33 @@
+
+# Local trained model (stored on Hugging Face)
+saved_summary_model/
+
+# Dataset files
+*.csv
+
+# Jupyter notebooks and checkpoints
+*.ipynb
+.ipynb_checkpoints/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets and environment variables
+.env
+.env.*
+
+# Model and training outputs
+results/
+*.safetensors
+*.pt
+*.pth
+*.keras
+
+# Operating system files
+.DS_Store
+Thumbs.db

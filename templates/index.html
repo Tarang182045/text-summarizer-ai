@@ -1,0 +1,690 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TextSummarizer AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, Arial, sans-serif;
+            background: #080d18;
+            color: #e5eaf5;
+            min-height: 100vh;
+        }
+
+        :root {
+            --blue: #3b82f6;
+            --blue-light: #60a5fa;
+            --panel: #111a2b;
+            --border: #25334a;
+            --muted: #94a3b8;
+        }
+
+        /* Navbar */
+
+        nav {
+            height: 75px;
+            padding: 0 8%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            background: #0b1220;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .logo span {
+            color: var(--blue-light);
+        }
+
+        .status {
+            color: #4ade80;
+            font-size: 13px;
+            background: #10251e;
+            padding: 8px 14px;
+            border-radius: 20px;
+        }
+
+        /* Main layout */
+
+        .container {
+            width: 90%;
+            max-width: 1050px;
+            margin: 65px auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #142747;
+            border: 1px solid #24477d;
+            color: var(--blue-light);
+            border-radius: 30px;
+            font-size: 12px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 800;
+            margin-bottom: 15px;
+        }
+
+        .hero h1 span {
+            color: var(--blue-light);
+        }
+
+        .hero p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* Cards */
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 25px;
+        }
+
+        .card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        h2 {
+            font-size: 18px;
+        }
+
+        .subtext {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        /* Text area */
+
+        textarea {
+            width: 100%;
+            min-height: 230px;
+            resize: vertical;
+            background: #0b1322;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.7;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        textarea:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px #3b82f622;
+        }
+
+        textarea::placeholder {
+            color: #64748b;
+        }
+
+        .input-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* Summary length */
+
+        .length-section {
+            margin-top: 25px;
+        }
+
+        .length-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .length-option {
+            flex: 1;
+            min-width: 100px;
+            background: #0b1322;
+            border: 1px solid var(--border);
+            color: #cbd5e1;
+            padding: 13px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .length-option:hover {
+            border-color: var(--blue);
+        }
+
+        .length-option.active {
+            background: #172d4e;
+            color: #93c5fd;
+            border-color: var(--blue);
+        }
+
+        /* Buttons */
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .primary-btn {
+            flex: 1;
+            min-width: 180px;
+            background: var(--blue);
+            border: none;
+            border-radius: 9px;
+            padding: 15px 20px;
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #2563eb;
+        }
+
+        .primary-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .secondary-btn {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            color: #cbd5e1;
+            border-radius: 9px;
+            padding: 14px 20px;
+            font-size: 14px;
+        }
+
+        .secondary-btn:hover {
+            background: #29384f;
+        }
+
+        /* Loading */
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px 10px;
+            color: var(--blue-light);
+        }
+
+        .spinner {
+            width: 35px;
+            height: 35px;
+            border: 4px solid #25334a;
+            border-top: 4px solid var(--blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Error */
+
+        .error {
+            display: none;
+            background: #351a25;
+            border: 1px solid #7f293e;
+            color: #fca5a5;
+            padding: 14px;
+            border-radius: 9px;
+            margin-top: 18px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Result */
+
+        #result-card {
+            display: none;
+        }
+
+        .summary-content {
+            background: #0b1322;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 22px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #dbeafe;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .result-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        /* Footer */
+
+        footer {
+            text-align: center;
+            padding: 30px 15px;
+            color: #64748b;
+            border-top: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            nav {
+                padding: 0 5%;
+            }
+
+            .container {
+                width: 92%;
+                margin: 40px auto;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .hero h1 {
+                font-size: 32px;
+            }
+
+            .length-option {
+                min-width: 28%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav>
+        <div class="logo">Text<span>Summarizer</span> AI</div>
+        <div class="status">● AI Model Ready</div>
+    </nav>
+
+    <main class="container">
+
+        <!-- Hero section -->
+        <section class="hero">
+            <div class="tag">POWERED BY T5 TRANSFORMER</div>
+
+            <h1>
+                Turn Long Text Into
+                <span>Smart Summaries</span>
+            </h1>
+
+            <p>
+                Simplify lengthy conversations and extract the most
+                important information using AI-powered text summarization.
+            </p>
+        </section>
+
+        <!-- Input card -->
+        <section class="card">
+
+            <div class="card-heading">
+                <div>
+                    <h2>Enter Your Text</h2>
+                    <p class="subtext" style="margin-top: 7px;">
+                        Paste your conversation or text below.
+                    </p>
+                </div>
+            </div>
+
+            <form id="summarization-form">
+
+                <textarea
+                    id="dialogue-input"
+                    placeholder="Example: John: Hey, how was your meeting today? Sarah: It went really well. We discussed the new project..."
+                    required
+                ></textarea>
+
+                <div class="input-footer">
+                    <span id="word-count">0 words</span>
+                    <span id="char-count">0 characters</span>
+                </div>
+
+                <!-- Summary length -->
+                <div class="length-section">
+
+                    <h2>Summary Length</h2>
+
+                    <p class="subtext" style="margin-top: 7px;">
+                        Choose your preferred summary size.
+                    </p>
+
+                    <div class="length-options">
+
+                        <button
+                            type="button"
+                            class="length-option"
+                            data-length="short"
+                        >
+                            Short
+                        </button>
+
+                        <button
+                            type="button"
+                            class="length-option active"
+                            data-length="medium"
+                        >
+                            Medium
+                        </button>
+
+                        <button
+                            type="button"
+                            class="length-option"
+                            data-length="long"
+                        >
+                            Long
+                        </button>
+
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="actions">
+
+                    <button
+                        type="submit"
+                        class="primary-btn"
+                        id="summarize-btn"
+                    >
+                        ✨ Generate Summary
+                    </button>
+
+                    <button
+                        type="button"
+                        class="secondary-btn"
+                        id="clear-btn"
+                    >
+                        Clear Text
+                    </button>
+
+                </div>
+
+            </form>
+
+            <!-- Loading indicator -->
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>AI is analyzing your text...</p>
+                <p class="subtext" style="margin-top: 8px;">
+                    Please wait while your summary is generated.
+                </p>
+            </div>
+
+            <!-- Error message -->
+            <div class="error" id="error-message"></div>
+
+        </section>
+
+        <!-- Summary result -->
+        <section class="card" id="result-card">
+
+            <div class="card-heading">
+                <div>
+                    <h2>Your AI Summary</h2>
+                    <p class="subtext" style="margin-top: 7px;">
+                        Your summarized content is ready.
+                    </p>
+                </div>
+                <span class="tag">GENERATED</span>
+            </div>
+
+            <div class="summary-content" id="summary-text"></div>
+
+            <div class="result-footer">
+                <span class="subtext" id="summary-word-count">
+                    0 words
+                </span>
+
+                <button
+                    type="button"
+                    class="secondary-btn"
+                    id="copy-btn"
+                >
+                    📋 Copy Summary
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        Built with FastAPI, PyTorch and T5 Transformer
+        <br><br>
+        TextSummarizer AI © 2026
+    </footer>
+
+    <script>
+
+        const form = document.getElementById("summarization-form");
+        const dialogueInput = document.getElementById("dialogue-input");
+
+        const summarizeBtn = document.getElementById("summarize-btn");
+        const clearBtn = document.getElementById("clear-btn");
+        const copyBtn = document.getElementById("copy-btn");
+
+        const loading = document.getElementById("loading");
+        const errorMessage = document.getElementById("error-message");
+
+        const resultCard = document.getElementById("result-card");
+        const summaryText = document.getElementById("summary-text");
+
+        const wordCount = document.getElementById("word-count");
+        const charCount = document.getElementById("char-count");
+        const summaryWordCount = document.getElementById("summary-word-count");
+
+        let selectedLength = "medium";
+
+        // Word counter
+        function countWords(text) {
+            const cleaned = text.trim();
+            return cleaned ? cleaned.split(/\s+/).length : 0;
+        }
+
+        dialogueInput.addEventListener("input", () => {
+            wordCount.textContent =
+                countWords(dialogueInput.value) + " words";
+
+            charCount.textContent =
+                dialogueInput.value.length + " characters";
+        });
+
+        // Summary length selection
+        document.querySelectorAll(".length-option").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                document.querySelectorAll(".length-option")
+                    .forEach(item => item.classList.remove("active"));
+
+                button.classList.add("active");
+
+                selectedLength = button.dataset.length;
+
+            });
+
+        });
+
+        // Clear input
+        clearBtn.addEventListener("click", () => {
+
+            dialogueInput.value = "";
+
+            wordCount.textContent = "0 words";
+            charCount.textContent = "0 characters";
+
+            errorMessage.style.display = "none";
+            resultCard.style.display = "none";
+
+            dialogueInput.focus();
+
+        });
+
+        // Generate summary
+        form.addEventListener("submit", async (event) => {
+
+            event.preventDefault();
+
+            const dialogue = dialogueInput.value.trim();
+
+            errorMessage.style.display = "none";
+            resultCard.style.display = "none";
+
+            if (!dialogue) {
+
+                showError("Please enter some text before generating a summary.");
+                return;
+
+            }
+
+            // Show loading
+            loading.style.display = "block";
+            summarizeBtn.disabled = true;
+            summarizeBtn.textContent = "Generating...";
+
+            try {
+
+                const response = await fetch("/summarize/", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        dialogue: dialogue,
+                        summary_length: selectedLength
+                    })
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.detail || "Unable to generate summary."
+                    );
+                }
+
+                if (!data.summary) {
+                    throw new Error("The model returned an empty summary.");
+                }
+
+                // Display summary
+                summaryText.textContent = data.summary;
+
+                summaryWordCount.textContent =
+                    countWords(data.summary) + " words";
+
+                resultCard.style.display = "block";
+
+                resultCard.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+
+            } catch (error) {
+
+                showError(error.message || "Something went wrong. Please try again.");
+
+            } finally {
+
+                loading.style.display = "none";
+                summarizeBtn.disabled = false;
+                summarizeBtn.textContent = "✨ Generate Summary";
+
+            }
+
+        });
+
+        // Display errors
+        function showError(message) {
+
+            errorMessage.textContent = "⚠ " + message;
+            errorMessage.style.display = "block";
+
+        }
+
+        // Copy summary
+        copyBtn.addEventListener("click", async () => {
+
+            try {
+
+                await navigator.clipboard.writeText(summaryText.textContent);
+
+                copyBtn.textContent = "✓ Copied!";
+
+                setTimeout(() => {
+                    copyBtn.textContent = "📋 Copy Summary";
+                }, 2000);
+
+            } catch (error) {
+
+                showError("Unable to copy. Please select and copy the summary manually.");
+
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>
